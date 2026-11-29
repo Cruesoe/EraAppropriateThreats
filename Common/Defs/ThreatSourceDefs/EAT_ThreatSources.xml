@@ -64,6 +64,32 @@
     <techLevel>Industrial</techLevel>
   </EraAppropriateThreats.ThreatSourceDef>
   <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_VFEIHordeWaveRaid</defName>
+    <incident>VFEI_HordeWaveRaid</incident>
+    <faction>Insect</faction>
+    <techLevel>Industrial</techLevel>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_LeoShipCrash</defName>
+    <incident>LE_ShipCrash</incident>
+    <faction>Mechanoid</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_ApexTrioBoss</defName>
+    <incident>APM_IncidentDef_TrioBoss</incident>
+    <faction>Mechanoid</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_VFEDAbsolver</defName>
+    <incident>VFED_Raid_Absolver</incident>
+    <faction>Empire</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_VFEDImperialPatrol</defName>
+    <incident>VFED_ImperialPatrol</incident>
+    <faction>Empire</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
     <defName>EAT_RatkinTunnelGuerrilla</defName>
     <incident>RatkinTunnel_Guerrilla</incident>
     <faction>Rakinia</faction>

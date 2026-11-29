@@ -105,27 +105,39 @@ namespace EraAppropriateThreats
         }
 
         public static bool TryChooseRaidFaction(IncidentWorker_RaidEnemy worker, IncidentParms parms, out Faction? faction)
+            => TryChooseRaidFaction(parms, (f, desperate) => worker.FactionCanBeGroupSource(f: f, parms: parms, desperate: desperate), out faction);
+
+        // canSource takes a faction and whether the pick is desperate, as a raid worker's FactionCanBeGroupSource does
+        public static bool TryChooseRaidFaction(IncidentParms parms, Func<Faction, bool, bool> canSource, out Faction? faction)
         {
-            if (TryChoose(worker, parms, false, Eligible, out faction) || TryChoose(worker, parms, true, Eligible, out faction)) return true;
+            if (TryChoose(parms, canSource, false, Eligible, out faction) || TryChoose(parms, canSource, true, Eligible, out faction)) return true;
             if (!Settings.keepRaids) return false;
             List<Faction> remaining = Find.FactionManager.AllFactions
-                .Where(f => RuleFor(f.def) != FactionRule.Never && worker.FactionCanBeGroupSource(f: f, parms: parms, desperate: true))
+                .Where(f => RuleFor(f.def) != FactionRule.Never && canSource(f, true))
                 .ToList();
             while (remaining.Count > 0)
             {
                 int closest = remaining.Min(f => Distance(f.def.techLevel));
                 List<Faction> nearest = remaining.Where(f => Distance(f.def.techLevel) == closest).ToList();
-                if (TryChoose(worker, parms, true, nearest.Contains, out faction)) return true;
+                if (TryChoose(parms, canSource, true, nearest.Contains, out faction)) return true;
                 remaining.RemoveAll(nearest.Contains);
             }
             faction = null;
             return false;
         }
 
-        private static bool TryChoose(IncidentWorker_RaidEnemy worker, IncidentParms parms, bool desperate, Predicate<Faction> allowed, out Faction? faction)
+        private static bool TryChoose(IncidentParms parms, Func<Faction, bool, bool> canSource, bool desperate, Predicate<Faction> allowed, out Faction? faction)
             => PawnGroupMakerUtility.TryGetRandomFactionForCombatPawnGroupWeighted(parms, out faction,
-                f => allowed(f) && worker.FactionCanBeGroupSource(f: f, parms: parms, desperate: desperate),
+                f => allowed(f) && canSource(f, desperate),
                 allowNonHostileToPlayer: true, allowHidden: true, allowDefeated: true);
+
+        // Keeps a faction a mod picked if it's eligible, otherwise picks again from the same candidates
+        public static bool TryRepick(Faction? picked, IEnumerable<Faction> candidates, out Faction? faction)
+        {
+            faction = picked;
+            if (picked == null || Eligible(picked)) return true;
+            return candidates.Where(Eligible).TryRandomElement(out faction);
+        }
 
         public static bool IncidentAllowed(IncidentDef incident)
         {

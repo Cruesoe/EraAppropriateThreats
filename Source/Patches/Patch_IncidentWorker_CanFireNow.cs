@@ -9,8 +9,9 @@ namespace EraAppropriateThreats
     {
         public static void Postfix(IncidentWorker __instance, IncidentParms parms, ref bool __result)
         {
-            if (!__result || parms.forced || !ThreatsMod.Settings.filterIncidents || !TechPolicy.InGame) return;
-            __result = TechPolicy.IncidentAllowed(__instance.def);
+            if (!__result || parms.forced || !TechPolicy.InGame) return;
+            if (ThreatsMod.Settings.filterIncidents && !TechPolicy.IncidentAllowed(__instance.def)) __result = false;
+            else __result = SourceGates.Allowed(__instance);
         }
     }
 }
