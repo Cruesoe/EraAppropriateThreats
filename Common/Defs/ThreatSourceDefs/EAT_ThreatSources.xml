@@ -64,6 +64,32 @@
     <techLevel>Industrial</techLevel>
   </EraAppropriateThreats.ThreatSourceDef>
   <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_VFEIHordeWaveRaid</defName>
+    <incident>VFEI_HordeWaveRaid</incident>
+    <faction>Insect</faction>
+    <techLevel>Industrial</techLevel>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_LeoShipCrash</defName>
+    <incident>LE_ShipCrash</incident>
+    <faction>Mechanoid</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_ApexTrioBoss</defName>
+    <incident>APM_IncidentDef_TrioBoss</incident>
+    <faction>Mechanoid</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_VFEDAbsolver</defName>
+    <incident>VFED_Raid_Absolver</incident>
+    <faction>Empire</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_VFEDImperialPatrol</defName>
+    <incident>VFED_ImperialPatrol</incident>
+    <faction>Empire</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
     <defName>EAT_RatkinTunnelGuerrilla</defName>
     <incident>RatkinTunnel_Guerrilla</incident>
     <faction>Rakinia</faction>
@@ -115,5 +141,55 @@
     <incident>Void_Stalker</incident>
     <faction>RH_VOID</faction>
     <techLevel>Ultra</techLevel>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_ChimeraRaid</defName>
+    <incident>MR_ChimeraRaid</incident>
+    <faction>MR_MechanoidChimeras</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_ChimeraBreachRaid</defName>
+    <incident>MR_ChimeraBreachRaid</incident>
+    <faction>MR_MechanoidChimeras</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_ChimeraSapperRaid</defName>
+    <incident>MR_ChimeraSapperRaid</incident>
+    <faction>MR_MechanoidChimeras</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_ChimeraDropPods</defName>
+    <incident>MR_ChimeraDropPods</incident>
+    <faction>MR_MechanoidChimeras</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_ChimeraBossRaid</defName>
+    <incident>MR_ChimeraBossRaid</incident>
+    <faction>MR_MechanoidChimeras</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_ChimeraSiege</defName>
+    <incident>MR_ChimeraSiege</incident>
+    <faction>MR_MechanoidChimeras</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_ChimeraSuicideWave</defName>
+    <incident>MR_ChimeraSuicideWave</incident>
+    <faction>MR_MechanoidChimeras</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_ChimeraAmbush</defName>
+    <incident>MR_ChimeraAmbush</incident>
+    <faction>MR_MechanoidChimeras</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_ChimeraAssassination</defName>
+    <incident>MR_ChimeraAssassination</incident>
+    <faction>MR_MechanoidChimeras</faction>
+  </EraAppropriateThreats.ThreatSourceDef>
+  <EraAppropriateThreats.ThreatSourceDef>
+    <defName>EAT_ChimeraNightTerror</defName>
+    <incident>MR_ChimeraNightTerror</incident>
+    <faction>MR_MechanoidChimeras</faction>
   </EraAppropriateThreats.ThreatSourceDef>
 </Defs>

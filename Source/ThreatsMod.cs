@@ -18,7 +18,14 @@ namespace EraAppropriateThreats
         private static float factionsHeight = 1200f;
         private static bool showFactions;
         private static List<TabRecord>? tabs;
-        private static List<FactionDef>? factionDefs;
+        private static List<(FactionDef def, string label)>? factionRows;
+        private static string[]? ruleLabels;
+
+        private const int StatusRefreshMs = 1000;
+        private static System.WeakReference<Game>? statusGame;
+        private static int statusTime;
+        private static string? colonyLevelText;
+        private static string? raidersText;
 
         public ThreatsMod(ModContentPack content) : base(content)
         {
@@ -85,8 +92,14 @@ namespace EraAppropriateThreats
             DrawStatus(listing);
             TechMethod method = Settings.method;
             float percent = Settings.researchPercent;
+            (int, int, int, int) range = (Settings.levelsAhead, Settings.levelsBehind, Settings.fixedMin, Settings.fixedMax);
             DrawMethod(listing);
-            if (Settings.method != method || Settings.researchPercent != percent) TechPolicy.Invalidate();
+            if (Settings.method != method || Settings.researchPercent != percent)
+            {
+                TechPolicy.Invalidate();
+                raidersText = null;
+            }
+            if (range != (Settings.levelsAhead, Settings.levelsBehind, Settings.fixedMin, Settings.fixedMax)) raidersText = null;
             listing.GapLine();
             DrawFilters(listing);
         }
@@ -99,15 +112,27 @@ namespace EraAppropriateThreats
                 listing.GapLine();
                 return;
             }
-            if (Settings.method != TechMethod.FixedRange)
-                listing.Label("EAT_ColonyLevel".Translate(TechPolicy.ColonyLevel.ToStringHuman()));
-            IEnumerable<string> hostile = Find.FactionManager.AllFactions
-                .Where(f => !f.IsPlayer && !f.defeated && !f.deactivated && !f.temporary && f.HostileTo(Faction.OfPlayer) && CanRaid(f.def) && TechPolicy.Eligible(f))
-                .Select(f => f.Name);
-            string names = hostile.ToCommaList();
-            listing.Label("EAT_EligibleRaiders".Translate(names.NullOrEmpty() ? "EAT_None".Translate().ToString() : names));
+            RefreshStatus();
+            if (Settings.method != TechMethod.FixedRange) listing.Label(colonyLevelText);
+            listing.Label(raidersText);
             listing.Label("EAT_TemperatureNote".Translate());
             listing.GapLine();
+        }
+
+        private static void RefreshStatus()
+        {
+            Game game = Current.Game;
+            int now = Environment.TickCount;
+            if (raidersText != null && statusGame != null && statusGame.TryGetTarget(out Game? previous) && previous == game
+                && now - statusTime < StatusRefreshMs) return;
+            statusGame = new System.WeakReference<Game>(game);
+            statusTime = now;
+            colonyLevelText = "EAT_ColonyLevel".Translate(TechPolicy.ColonyLevel.ToStringHuman());
+            string names = Find.FactionManager.AllFactions
+                .Where(f => !f.IsPlayer && !f.defeated && !f.deactivated && !f.temporary && f.HostileTo(Faction.OfPlayer) && CanRaid(f.def) && TechPolicy.Eligible(f))
+                .Select(f => f.Name)
+                .ToCommaList();
+            raidersText = "EAT_EligibleRaiders".Translate(names.NullOrEmpty() ? "EAT_None".Translate().ToString() : names);
         }
 
         private static void DrawMethod(Listing_Standard listing)
@@ -156,7 +181,6 @@ namespace EraAppropriateThreats
             listing.CheckboxLabeled("EAT_FilterVisitors".Translate(), ref Settings.filterVisitors, "EAT_FilterVisitorsTip".Translate());
         }
 
-        // Options that only work with Limit raids on are greyed out without it
         private static void RaidOption(Listing_Standard listing, string label, string tip, ref bool value)
         {
             Rect row = listing.GetRect(Text.LineHeight);
@@ -179,21 +203,29 @@ namespace EraAppropriateThreats
         private static void DrawFactions(Listing_Standard listing)
         {
             listing.Label("EAT_FactionsHeader".Translate());
-            factionDefs ??= DefDatabase<FactionDef>.AllDefs
+            factionRows ??= DefDatabase<FactionDef>.AllDefs
                 .Where(d => !d.isPlayer && CanRaid(d))
                 .OrderBy(d => d.techLevel).ThenBy(d => d.defName)
+                .Select(d => (d, (d.label.NullOrEmpty() ? d.defName : d.LabelCap.ToString()) + " (" + d.techLevel.ToStringHuman() + ")"))
                 .ToList();
-            foreach (FactionDef def in factionDefs)
+            ruleLabels ??= ((FactionRule[])Enum.GetValues(typeof(FactionRule))).Select(r => ("EAT_Rule" + r).Translate().ToString()).ToArray();
+            foreach ((FactionDef def, string label) in factionRows)
             {
                 Rect row = listing.GetRect(30f);
-                string label = def.label.NullOrEmpty() ? def.defName : def.LabelCap.ToString();
-                Widgets.Label(row.LeftPartPixels(row.width - 150f), label + " (" + def.techLevel.ToStringHuman() + ")");
+                Widgets.Label(row.LeftPartPixels(row.width - 150f), label);
                 FactionRule rule = TechPolicy.RuleFor(def);
-                if (Widgets.ButtonText(row.RightPartPixels(140f), ("EAT_Rule" + rule).Translate()))
-                    TechPolicy.SetRule(def, (FactionRule)(((int)rule + 1) % 3));
+                if (Widgets.ButtonText(row.RightPartPixels(140f), ruleLabels[(int)rule]))
+                {
+                    TechPolicy.SetRule(def, (FactionRule)(((int)rule + 1) % ruleLabels.Length));
+                    raidersText = null;
+                }
             }
             listing.Gap();
-            if (listing.ButtonText("EAT_ResetRules".Translate())) Settings.factionRules.Clear();
+            if (listing.ButtonText("EAT_ResetRules".Translate()))
+            {
+                Settings.factionRules.Clear();
+                raidersText = null;
+            }
         }
 
         private static bool CanRaid(FactionDef def)

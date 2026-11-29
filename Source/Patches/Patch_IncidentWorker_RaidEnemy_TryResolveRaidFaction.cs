@@ -1,3 +1,4 @@
+using System;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -7,7 +8,10 @@ namespace EraAppropriateThreats
     [HarmonyPatch(typeof(IncidentWorker_RaidEnemy), "TryResolveRaidFaction")]
     public static class Patch_IncidentWorker_RaidEnemy_TryResolveRaidFaction
     {
-        public static void Prefix(IncidentParms parms, out (bool filter, Faction? questFaction) __state)
+        // Vanilla Trading Expanded's debt collectors arrive with a faction already chosen, outside the storyteller
+        private static readonly Type? CollectorsType = AccessTools.TypeByName("VanillaTradingExpanded.IncidentWorker_Collectors");
+
+        public static void Prefix(IncidentWorker_RaidEnemy __instance, IncidentParms parms, out (bool filter, Faction? questFaction) __state)
         {
             __state = (false, null);
             ThreatSettings settings = ThreatsMod.Settings;
@@ -15,6 +19,11 @@ namespace EraAppropriateThreats
             if (parms.faction == null)
             {
                 __state.filter = true;
+            }
+            else if (CollectorsType != null && CollectorsType.IsInstanceOfType(__instance) && !TechPolicy.Eligible(parms.faction))
+            {
+                __state.filter = true;
+                parms.faction = null;
             }
             // Quest raids name their faction; clearing it lets the game pick one, which the postfix then checks
             else if (settings.replaceQuestRaiders && parms.pawnKind == null && (parms.quest != null || !string.IsNullOrEmpty(parms.questTag))
