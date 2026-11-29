@@ -1,4 +1,3 @@
-# Checks translation keys and threat source data; exits non-zero on any problem
 $root = Split-Path $PSScriptRoot
 $problems = New-Object Collections.Generic.List[string]
 

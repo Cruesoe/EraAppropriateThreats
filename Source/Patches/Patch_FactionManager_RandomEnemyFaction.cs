@@ -11,6 +11,8 @@ namespace EraAppropriateThreats
     [HarmonyPatch]
     public static class Patch_FactionManager_RandomEnemyFaction
     {
+        public static bool Prepare() => Patch_EnemyPickScope.Prepare();
+
         public static IEnumerable<MethodBase> TargetMethods()
         {
             yield return AccessTools.Method(typeof(FactionManager), nameof(FactionManager.RandomEnemyFaction));
