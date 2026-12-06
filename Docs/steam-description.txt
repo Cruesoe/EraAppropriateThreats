@@ -43,3 +43,6 @@ No. Use one or the other, as they control the same system.
 
 [h2]Credits[/h2]
 Thanks to [b]Dametri[/b] for creating Ignorance Is Bliss and [b]GwinnBleidd[/b] for keeping it going for so long. This mod shares no code with theirs.
+
+[h2]Discord[/h2]
+Questions, bug reports and suggestions are welcome on [url=https://discord.gg/3Sfwq5C7np]Discord[/url].
