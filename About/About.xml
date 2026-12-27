@@ -18,6 +18,7 @@
   </modDependencies>
   <loadAfter>
     <li>brrainz.harmony</li>
+    <li>sk.gravshipraids</li>
   </loadAfter>
   <incompatibleWith>
     <li>dame.ignorance</li>

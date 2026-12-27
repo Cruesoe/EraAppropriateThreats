@@ -11,7 +11,7 @@ namespace EraAppropriateThreats
         {
             if (!__result || parms.forced || !TechPolicy.InGame) return;
             if (ThreatsMod.Settings.filterIncidents && !TechPolicy.IncidentAllowed(__instance.def)) __result = false;
-            else __result = SourceGates.Allowed(__instance);
+            else __result = SourceGates.Allowed(__instance, parms);
         }
     }
 }

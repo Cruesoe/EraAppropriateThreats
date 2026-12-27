@@ -36,13 +36,25 @@ namespace EraAppropriateThreats
                 f => !f.Hidden && !f.defeated && f.def.techLevel >= TechLevel.Industrial),
         }.Where(g => g.Worker != null).ToArray();
 
+        // Gravship Raids' ships need a minimum faction tech level, so "Keep raids" would always bring one from outside the range
+        private static readonly Type[] ShipRaids = new[]
+        {
+            AccessTools.TypeByName("Gravship_Raids.IncidentWorker_GravshipRaid"),
+            AccessTools.TypeByName("Gravship_Raids.IncidentWorker_ShuttleRaid"),
+        }.Where(t => t != null).ToArray();
+
         // Per session: worker types don't change once defs are loaded
         private static readonly Dictionary<Type, Gate?> GateByWorker = new Dictionary<Type, Gate?>();
 
-        public static bool Allowed(IncidentWorker worker)
+        public static bool Allowed(IncidentWorker worker, IncidentParms parms)
         {
-            if (Gates.Length == 0) return true;
             Type type = worker.GetType();
+            if (worker is IncidentWorker_RaidEnemy raid && ShipRaids.Contains(type))
+            {
+                return !ThreatsMod.Settings.filterRaids || parms.faction != null
+                    || Find.FactionManager.AllFactions.Any(f => TechPolicy.Eligible(f) && raid.FactionCanBeGroupSource(f, parms, desperate: true));
+            }
+            if (Gates.Length == 0) return true;
             if (!GateByWorker.TryGetValue(type, out Gate? gate))
             {
                 gate = Gates.FirstOrDefault(g => g.Worker!.IsAssignableFrom(type));
