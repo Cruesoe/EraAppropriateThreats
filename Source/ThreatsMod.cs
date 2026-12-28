@@ -12,15 +12,18 @@ namespace EraAppropriateThreats
     {
         public static ThreatSettings Settings = null!;
 
-        private static Vector2 generalScroll;
+        private const float FactionRowHeight = 30f;
+        private const float FactionButtonWidth = 130f;
+
+        private static Vector2 optionsScroll;
         private static Vector2 factionsScroll;
-        private static float generalHeight = 1200f;
-        private static float factionsHeight = 1200f;
-        private static bool showFactions;
-        private static List<TabRecord>? tabs;
+        private static float optionsHeight = 1200f;
+        private static bool showMore;
         private static List<(FactionDef def, string label)>? factionRows;
-        private static string[]? ruleLabels;
+        private static readonly Dictionary<string, string> TruncatedLabels = new Dictionary<string, string>();
         private static string[]? levelLabels;
+        private static string alwaysLabel = "";
+        private static string neverLabel = "";
 
         private const int StatusRefreshMs = 1000;
         private static System.WeakReference<Game>? statusGame;
@@ -62,18 +65,11 @@ namespace EraAppropriateThreats
 
         public override void DoSettingsWindowContents(Rect inRect)
         {
-            Rect body = inRect;
-            body.yMin += TabDrawer.TabHeight;
-            tabs ??= new List<TabRecord>
-            {
-                new TabRecord("EAT_TabGeneral".Translate(), () => showFactions = false, () => !showFactions),
-                new TabRecord("EAT_TabFactions".Translate(), () => showFactions = true, () => showFactions)
-            };
-            Widgets.DrawMenuSection(body);
-            TabDrawer.DrawTabs(body, tabs);
-            body = body.ContractedBy(10f);
-            if (showFactions) DrawScrolled(body, ref factionsScroll, ref factionsHeight, DrawFactions);
-            else DrawScrolled(body, ref generalScroll, ref generalHeight, DrawGeneral);
+            Rect options = inRect.LeftPartPixels(Mathf.Floor(inRect.width * 0.5f) - 8f);
+            Rect factions = inRect.RightPartPixels(inRect.width - options.width - 16f);
+            DrawScrolled(options, ref optionsScroll, ref optionsHeight, DrawOptions);
+            Widgets.DrawMenuSection(factions);
+            DrawFactions(factions.ContractedBy(10f));
         }
 
         private static void DrawScrolled(Rect rect, ref Vector2 scroll, ref float height, Action<Listing_Standard> draw)
@@ -88,7 +84,7 @@ namespace EraAppropriateThreats
             Widgets.EndScrollView();
         }
 
-        private static void DrawGeneral(Listing_Standard listing)
+        private static void DrawOptions(Listing_Standard listing)
         {
             DrawStatus(listing);
             TechMethod method = Settings.method;
@@ -102,6 +98,9 @@ namespace EraAppropriateThreats
             }
             if (range != (Settings.levelsAhead, Settings.levelsBehind, Settings.fixedMin, Settings.fixedMax)) raidersText = null;
             listing.GapLine();
+            if (listing.ButtonText((showMore ? "EAT_HideOptions" : "EAT_MoreOptions").Translate())) showMore = !showMore;
+            if (!showMore) return;
+            listing.Gap();
             DrawFilters(listing);
         }
 
@@ -201,30 +200,27 @@ namespace EraAppropriateThreats
             if (Settings.filterRaids) Settings.outOfRangeChance = chance;
         }
 
-        private static void DrawFactions(Listing_Standard listing)
+        private static void DrawFactions(Rect rect)
         {
-            listing.Label("EAT_FactionsHeader".Translate());
-            factionRows ??= DefDatabase<FactionDef>.AllDefs
-                .Where(d => !d.isPlayer && CanRaid(d))
-                .OrderBy(d => d.techLevel).ThenBy(d => d.defName)
-                .Select(d => (d, d.label.NullOrEmpty() ? d.defName : d.LabelCap.ToString()))
-                .ToList();
-            ruleLabels ??= ((FactionRule[])Enum.GetValues(typeof(FactionRule))).Select(r => ("EAT_Rule" + r).Translate().ToString()).ToArray();
-            levelLabels ??= ((TechLevel[])Enum.GetValues(typeof(TechLevel))).Select(l => l.ToStringHuman().CapitalizeFirst()).ToArray();
-            foreach ((FactionDef def, string label) in factionRows)
-            {
-                Rect row = listing.GetRect(30f);
-                Widgets.Label(row.LeftPartPixels(row.width - 300f), label);
-                FactionRule rule = TechPolicy.RuleFor(def);
-                DrawFactionLevel(new Rect(row.xMax - 290f, row.y, 140f, row.height), def, rule == FactionRule.ByTech);
-                if (Widgets.ButtonText(row.RightPartPixels(140f), ruleLabels[(int)rule]))
-                {
-                    TechPolicy.SetRule(def, (FactionRule)(((int)rule + 1) % ruleLabels.Length));
-                    raidersText = null;
-                }
-            }
-            listing.Gap();
-            if (listing.ButtonText("EAT_ResetRules".Translate()))
+            CacheFactionLabels();
+            Listing_Standard header = new Listing_Standard { maxOneColumn = true };
+            header.Begin(rect);
+            header.Label("EAT_FactionsHeader".Translate());
+            header.Label("EAT_FactionsNote".Translate());
+            float top = header.CurHeight + 4f;
+            header.End();
+
+            Rect reset = rect.BottomPartPixels(FactionRowHeight);
+            Rect list = new Rect(rect.x, rect.y + top, rect.width, rect.height - top - reset.height - 8f);
+            Rect view = new Rect(0f, 0f, list.width - 20f, factionRows!.Count * FactionRowHeight);
+            Widgets.BeginScrollView(list, ref factionsScroll, view);
+            int first = Mathf.Max(0, Mathf.FloorToInt(factionsScroll.y / FactionRowHeight));
+            int last = Mathf.Min(factionRows.Count - 1, Mathf.FloorToInt((factionsScroll.y + list.height) / FactionRowHeight));
+            for (int i = first; i <= last; i++)
+                DrawFaction(new Rect(0f, i * FactionRowHeight, view.width, FactionRowHeight), factionRows[i].def, factionRows[i].label);
+            Widgets.EndScrollView();
+
+            if (Widgets.ButtonText(reset, "EAT_ResetRules".Translate()))
             {
                 Settings.factionRules.Clear();
                 Settings.factionLevels.Clear();
@@ -232,31 +228,68 @@ namespace EraAppropriateThreats
             }
         }
 
-        private static void DrawFactionLevel(Rect rect, FactionDef def, bool active)
+        // Mechanoids and insects go first because mech clusters, crashed ship parts and infestations follow them
+        private static void CacheFactionLabels()
         {
-            Color color = GUI.color;
-            if (!active) GUI.color = Color.gray;
-            bool clicked = Widgets.ButtonText(rect, levelLabels![(int)TechPolicy.LevelFor(def)], active: active);
-            GUI.color = color;
-            if (Mouse.IsOver(rect)) TooltipHandler.TipRegion(rect, (active ? "EAT_FactionLevelTip" : "EAT_RequiresByTech").Translate());
-            if (clicked && active) Find.WindowStack.Add(new FloatMenu(LevelOptions(def)));
+            if (factionRows != null) return;
+            factionRows = DefDatabase<FactionDef>.AllDefs
+                .Where(d => !d.isPlayer && CanRaid(d))
+                .OrderBy(d => d == FactionDefOf.Mechanoid ? 0 : d == FactionDefOf.Insect ? 1 : 2)
+                .ThenBy(d => d.techLevel).ThenBy(d => d.defName)
+                .Select(d => (d, d.label.NullOrEmpty() ? d.defName : d.LabelCap.ToString()))
+                .ToList();
+            levelLabels = ((TechLevel[])Enum.GetValues(typeof(TechLevel))).Select(l => l.ToStringHuman().CapitalizeFirst()).ToArray();
+            alwaysLabel = "EAT_RuleAlways".Translate();
+            neverLabel = "EAT_RuleNever".Translate();
         }
 
-        private static List<FloatMenuOption> LevelOptions(FactionDef def)
+        private static void DrawFaction(Rect row, FactionDef def, string label)
         {
-            List<FloatMenuOption> options = new List<FloatMenuOption>();
-            for (TechLevel level = TechLevel.Undefined; level <= TechLevel.Archotech; level++)
+            Widgets.DrawHighlightIfMouseover(row);
+            Rect name = new Rect(row.x + 4f, row.y, row.width - FactionButtonWidth - 12f, row.height);
+            TextAnchor anchor = Text.Anchor;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(name, label.Truncate(name.width, TruncatedLabels));
+            Text.Anchor = anchor;
+            if (Mouse.IsOver(name)) TooltipHandler.TipRegion(name, FactionTip(def, label));
+            Rect button = new Rect(row.xMax - FactionButtonWidth, row.y + 1f, FactionButtonWidth, row.height - 2f);
+            if (Widgets.ButtonText(button, ChoiceLabel(TechPolicy.RuleFor(def), TechPolicy.LevelFor(def))))
+                Find.WindowStack.Add(new FloatMenu(FactionOptions(def)));
+        }
+
+        private static string FactionTip(FactionDef def, string label)
+            => def == FactionDefOf.Mechanoid ? "EAT_MechanoidTip".Translate()
+                : def == FactionDefOf.Insect ? "EAT_InsectTip".Translate()
+                : label;
+
+        // A faction with no tech level is always in range
+        private static string ChoiceLabel(FactionRule rule, TechLevel level)
+            => rule == FactionRule.Never ? neverLabel
+                : rule == FactionRule.Always || level == TechLevel.Undefined ? alwaysLabel
+                : levelLabels![(int)level];
+
+        private static List<FloatMenuOption> FactionOptions(FactionDef def)
+        {
+            string defaultLabel = ChoiceLabel(TechPolicy.DefaultRule(def), def.techLevel);
+            List<FloatMenuOption> options = new List<FloatMenuOption>
             {
-                if (level == TechLevel.Undefined && def.techLevel != TechLevel.Undefined) continue;
-                TechLevel choice = level;
-                string label = levelLabels![(int)level];
-                options.Add(new FloatMenuOption(level == def.techLevel ? "EAT_LevelDefault".Translate(label).ToString() : label, () =>
-                {
-                    TechPolicy.SetLevel(def, choice);
-                    raidersText = null;
-                }));
-            }
+                Option(def, FactionRule.Always, def.techLevel, defaultLabel),
+                Option(def, FactionRule.Never, def.techLevel, defaultLabel)
+            };
+            for (TechLevel level = TechLevel.Animal; level <= TechLevel.Archotech; level++)
+                options.Add(Option(def, FactionRule.ByTech, level, defaultLabel));
             return options;
+        }
+
+        private static FloatMenuOption Option(FactionDef def, FactionRule rule, TechLevel level, string defaultLabel)
+        {
+            string label = ChoiceLabel(rule, level);
+            return new FloatMenuOption(label == defaultLabel ? "EAT_ChoiceDefault".Translate(label).ToString() : label, () =>
+            {
+                TechPolicy.SetRule(def, rule);
+                TechPolicy.SetLevel(def, level);
+                raidersText = null;
+            });
         }
 
         private static bool CanRaid(FactionDef def)

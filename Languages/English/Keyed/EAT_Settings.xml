@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <EAT_TabGeneral>General</EAT_TabGeneral>
-  <EAT_TabFactions>Factions</EAT_TabFactions>
-
   <EAT_NotInGame>Load a game to see your colony's tech level and the factions that can raid it.</EAT_NotInGame>
   <EAT_ColonyLevel>Your colony's tech level: {0}</EAT_ColonyLevel>
   <EAT_EligibleRaiders>Hostile factions that can raid you: {0}</EAT_EligibleRaiders>
@@ -25,6 +22,8 @@
   <EAT_LevelsBehind>Levels below yours allowed: {0}</EAT_LevelsBehind>
   <EAT_Any>any</EAT_Any>
 
+  <EAT_MoreOptions>More options</EAT_MoreOptions>
+  <EAT_HideOptions>Hide options</EAT_HideOptions>
   <EAT_FilterRaids>Limit raids</EAT_FilterRaids>
   <EAT_FilterRaidsTip>Random raids come from a faction in range. This also covers caravan ambushes and demands, and raids from supported mods.</EAT_FilterRaidsTip>
   <EAT_RequiresLimitRaids>Requires Limit raids.</EAT_RequiresLimitRaids>
@@ -33,7 +32,7 @@
   <EAT_OutOfRangeChance>Chance a raid ignores the limit: {0}</EAT_OutOfRangeChance>
   <EAT_OutOfRangeChanceTip>Lets the occasional raid come from outside the range. Factions set to Never are never used.</EAT_OutOfRangeChanceTip>
   <EAT_FilterIncidents>Limit mech clusters, crashed ship parts and infestations</EAT_FilterIncidents>
-  <EAT_FilterIncidentsTip>These follow the rule and tech level set for mechanoids or insects in the Factions tab. Threat events from supported mods are limited too.</EAT_FilterIncidentsTip>
+  <EAT_FilterIncidentsTip>These follow the rule and tech level set for mechanoids or insects in the list of factions. Threat events from supported mods are limited too.</EAT_FilterIncidentsTip>
   <EAT_FilterQuestSites>Limit hostile quest sites</EAT_FilterQuestSites>
   <EAT_FilterQuestSitesTip>Quests at enemy sites, such as siege camps, only use factions in range. A quest with no eligible faction isn't offered.</EAT_FilterQuestSitesTip>
   <EAT_ReplaceQuestRaiders>Replace quest raiders from outside the range</EAT_ReplaceQuestRaiders>
@@ -41,12 +40,12 @@
   <EAT_FilterVisitors>Limit traders and visitors</EAT_FilterVisitors>
   <EAT_FilterVisitorsTip>Random trade caravans and visitors also only come from factions in range.</EAT_FilterVisitorsTip>
 
-  <EAT_FactionsHeader>Each faction comes:</EAT_FactionsHeader>
-  <EAT_RuleByTech>By tech level</EAT_RuleByTech>
+  <EAT_FactionsHeader>When each faction comes</EAT_FactionsHeader>
+  <EAT_FactionsNote>A faction set to a tech level comes while that level is in your range. Its people and gear don't change.</EAT_FactionsNote>
+  <EAT_MechanoidTip>Also decides when mech clusters and crashed ship parts come.</EAT_MechanoidTip>
+  <EAT_InsectTip>Also decides when infestations come.</EAT_InsectTip>
   <EAT_RuleAlways>Always</EAT_RuleAlways>
   <EAT_RuleNever>Never</EAT_RuleNever>
-  <EAT_FactionLevelTip>The tech level this faction counts as when deciding whether it can come. Its people and gear don't change.</EAT_FactionLevelTip>
-  <EAT_RequiresByTech>Requires By tech level.</EAT_RequiresByTech>
-  <EAT_LevelDefault>{0} (default)</EAT_LevelDefault>
+  <EAT_ChoiceDefault>{0} (default)</EAT_ChoiceDefault>
   <EAT_ResetRules>Reset factions</EAT_ResetRules>
 </LanguageData>

@@ -11,10 +11,6 @@ $source = (Get-ChildItem (Join-Path $root 'Source') -Recurse -Filter *.cs |
 
 $used = @{}
 foreach ($match in [regex]::Matches($source, '"(EAT_[A-Za-z]+)"')) { $used[$match.Groups[1].Value] = $true }
-# Rule button labels are built from the FactionRule names at runtime
-$used.Remove('EAT_Rule')
-$rules = [IO.File]::ReadAllText((Join-Path $root 'Source\FactionRule.cs'))
-foreach ($match in [regex]::Matches($rules, '(?m)^\s+([A-Za-z]+),?\s*$')) { $used['EAT_Rule' + $match.Groups[1].Value] = $true }
 
 foreach ($key in $used.Keys) { if (-not $keys[$key]) { $problems.Add("Key used in code but missing: $key") } }
 foreach ($key in $keys.Keys) { if (-not $used[$key]) { $problems.Add("Key defined but never used: $key") } }
