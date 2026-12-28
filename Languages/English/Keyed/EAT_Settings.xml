@@ -33,7 +33,7 @@
   <EAT_OutOfRangeChance>Chance a raid ignores the limit: {0}</EAT_OutOfRangeChance>
   <EAT_OutOfRangeChanceTip>Lets the occasional raid come from outside the range. Factions set to Never are never used.</EAT_OutOfRangeChanceTip>
   <EAT_FilterIncidents>Limit mech clusters, crashed ship parts and infestations</EAT_FilterIncidents>
-  <EAT_FilterIncidentsTip>These follow the rule for mechanoids or insects in the Factions tab. Threat events from supported mods are limited too.</EAT_FilterIncidentsTip>
+  <EAT_FilterIncidentsTip>These follow the rule and tech level set for mechanoids or insects in the Factions tab. Threat events from supported mods are limited too.</EAT_FilterIncidentsTip>
   <EAT_FilterQuestSites>Limit hostile quest sites</EAT_FilterQuestSites>
   <EAT_FilterQuestSitesTip>Quests at enemy sites, such as siege camps, only use factions in range. A quest with no eligible faction isn't offered.</EAT_FilterQuestSitesTip>
   <EAT_ReplaceQuestRaiders>Replace quest raiders from outside the range</EAT_ReplaceQuestRaiders>
@@ -45,5 +45,8 @@
   <EAT_RuleByTech>By tech level</EAT_RuleByTech>
   <EAT_RuleAlways>Always</EAT_RuleAlways>
   <EAT_RuleNever>Never</EAT_RuleNever>
-  <EAT_ResetRules>Reset faction rules</EAT_ResetRules>
+  <EAT_FactionLevelTip>The tech level this faction counts as when deciding whether it can come. Its people and gear don't change.</EAT_FactionLevelTip>
+  <EAT_RequiresByTech>Requires By tech level.</EAT_RequiresByTech>
+  <EAT_LevelDefault>{0} (default)</EAT_LevelDefault>
+  <EAT_ResetRules>Reset factions</EAT_ResetRules>
 </LanguageData>

@@ -20,6 +20,7 @@ namespace EraAppropriateThreats
         private static List<TabRecord>? tabs;
         private static List<(FactionDef def, string label)>? factionRows;
         private static string[]? ruleLabels;
+        private static string[]? levelLabels;
 
         private const int StatusRefreshMs = 1000;
         private static System.WeakReference<Game>? statusGame;
@@ -206,14 +207,16 @@ namespace EraAppropriateThreats
             factionRows ??= DefDatabase<FactionDef>.AllDefs
                 .Where(d => !d.isPlayer && CanRaid(d))
                 .OrderBy(d => d.techLevel).ThenBy(d => d.defName)
-                .Select(d => (d, (d.label.NullOrEmpty() ? d.defName : d.LabelCap.ToString()) + " (" + d.techLevel.ToStringHuman() + ")"))
+                .Select(d => (d, d.label.NullOrEmpty() ? d.defName : d.LabelCap.ToString()))
                 .ToList();
             ruleLabels ??= ((FactionRule[])Enum.GetValues(typeof(FactionRule))).Select(r => ("EAT_Rule" + r).Translate().ToString()).ToArray();
+            levelLabels ??= ((TechLevel[])Enum.GetValues(typeof(TechLevel))).Select(l => l.ToStringHuman().CapitalizeFirst()).ToArray();
             foreach ((FactionDef def, string label) in factionRows)
             {
                 Rect row = listing.GetRect(30f);
-                Widgets.Label(row.LeftPartPixels(row.width - 150f), label);
+                Widgets.Label(row.LeftPartPixels(row.width - 300f), label);
                 FactionRule rule = TechPolicy.RuleFor(def);
+                DrawFactionLevel(new Rect(row.xMax - 290f, row.y, 140f, row.height), def, rule == FactionRule.ByTech);
                 if (Widgets.ButtonText(row.RightPartPixels(140f), ruleLabels[(int)rule]))
                 {
                     TechPolicy.SetRule(def, (FactionRule)(((int)rule + 1) % ruleLabels.Length));
@@ -224,8 +227,36 @@ namespace EraAppropriateThreats
             if (listing.ButtonText("EAT_ResetRules".Translate()))
             {
                 Settings.factionRules.Clear();
+                Settings.factionLevels.Clear();
                 raidersText = null;
             }
+        }
+
+        private static void DrawFactionLevel(Rect rect, FactionDef def, bool active)
+        {
+            Color color = GUI.color;
+            if (!active) GUI.color = Color.gray;
+            bool clicked = Widgets.ButtonText(rect, levelLabels![(int)TechPolicy.LevelFor(def)], active: active);
+            GUI.color = color;
+            if (Mouse.IsOver(rect)) TooltipHandler.TipRegion(rect, (active ? "EAT_FactionLevelTip" : "EAT_RequiresByTech").Translate());
+            if (clicked && active) Find.WindowStack.Add(new FloatMenu(LevelOptions(def)));
+        }
+
+        private static List<FloatMenuOption> LevelOptions(FactionDef def)
+        {
+            List<FloatMenuOption> options = new List<FloatMenuOption>();
+            for (TechLevel level = TechLevel.Undefined; level <= TechLevel.Archotech; level++)
+            {
+                if (level == TechLevel.Undefined && def.techLevel != TechLevel.Undefined) continue;
+                TechLevel choice = level;
+                string label = levelLabels![(int)level];
+                options.Add(new FloatMenuOption(level == def.techLevel ? "EAT_LevelDefault".Translate(label).ToString() : label, () =>
+                {
+                    TechPolicy.SetLevel(def, choice);
+                    raidersText = null;
+                }));
+            }
+            return options;
         }
 
         private static bool CanRaid(FactionDef def)

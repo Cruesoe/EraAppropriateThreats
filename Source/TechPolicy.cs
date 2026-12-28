@@ -75,6 +75,15 @@ namespace EraAppropriateThreats
             else Settings.factionRules[def.defName] = rule;
         }
 
+        public static TechLevel LevelFor(FactionDef def)
+            => Settings.factionLevels.TryGetValue(def.defName, out TechLevel level) ? level : def.techLevel;
+
+        public static void SetLevel(FactionDef def, TechLevel level)
+        {
+            if (level == def.techLevel) Settings.factionLevels.Remove(def.defName);
+            else Settings.factionLevels[def.defName] = level;
+        }
+
         public static bool LevelInRange(TechLevel level)
         {
             if (level == TechLevel.Undefined) return true;
@@ -91,7 +100,7 @@ namespace EraAppropriateThreats
         public static bool Eligible(FactionDef def)
         {
             FactionRule rule = RuleFor(def);
-            return rule == FactionRule.Always || rule == FactionRule.ByTech && LevelInRange(def.techLevel);
+            return rule == FactionRule.Always || rule == FactionRule.ByTech && LevelInRange(LevelFor(def));
         }
 
         public static bool Eligible(Faction faction) => Eligible(faction.def);
@@ -117,8 +126,8 @@ namespace EraAppropriateThreats
                 .ToList();
             while (remaining.Count > 0)
             {
-                int closest = remaining.Min(f => Distance(f.def.techLevel));
-                List<Faction> nearest = remaining.Where(f => Distance(f.def.techLevel) == closest).ToList();
+                int closest = remaining.Min(f => Distance(LevelFor(f.def)));
+                List<Faction> nearest = remaining.Where(f => Distance(LevelFor(f.def)) == closest).ToList();
                 if (TryChoose(parms, canSource, true, nearest.Contains, out faction)) return true;
                 remaining.RemoveAll(nearest.Contains);
             }
