@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RimWorld;
 using Verse;
 
 namespace EraAppropriateThreats
@@ -21,6 +22,8 @@ namespace EraAppropriateThreats
         public bool filterVisitors;
         // Only rules that differ from the defaults, by FactionDef defName
         public Dictionary<string, FactionRule> factionRules = new Dictionary<string, FactionRule>();
+        // Only tech levels that differ from the faction's own, by FactionDef defName
+        public Dictionary<string, TechLevel> factionLevels = new Dictionary<string, TechLevel>();
 
         public override void ExposeData()
         {
@@ -40,6 +43,8 @@ namespace EraAppropriateThreats
             Scribe_Values.Look(ref filterVisitors, "filterVisitors", false);
             Scribe_Collections.Look(ref factionRules, "factionRules", LookMode.Value, LookMode.Value);
             factionRules ??= new Dictionary<string, FactionRule>();
+            Scribe_Collections.Look(ref factionLevels, "factionLevels", LookMode.Value, LookMode.Value);
+            factionLevels ??= new Dictionary<string, TechLevel>();
         }
     }
 }

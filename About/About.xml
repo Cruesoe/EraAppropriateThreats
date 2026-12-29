@@ -18,6 +18,7 @@
   </modDependencies>
   <loadAfter>
     <li>brrainz.harmony</li>
+    <li>sk.gravshipraids</li>
   </loadAfter>
   <incompatibleWith>
     <li>dame.ignorance</li>
@@ -26,7 +27,7 @@
 
 Your colony's tech level follows your research. Raids, mech clusters, infestations and hostile quest sites only come from factions within the range you choose. A raid that would have come from outside the range is given to a faction inside it. If none can come, the closest faction comes instead, or you can choose to skip the raid.
 
-Every faction can be set to come by tech level, always or never, including factions added by other mods. Insects always come by default.
+Every faction can be set to come always, never or at the tech level you pick, including factions added by other mods. Insects always come by default.
 
 Not compatible with Ignorance Is Bliss. Safe to add to or remove from an existing save.</description>
 </ModMetaData>
