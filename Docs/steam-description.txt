@@ -5,7 +5,7 @@ Era Appropriate Threats is a spiritual successor to [b]Ignorance Is Bliss[/b]. I
 [h2]Features[/h2]
 [list]
 [*][b]Follows your progress:[/b] Your colony's tech level rises with your research and never drops below the level you started at.
-[*][b]Raids in range:[/b] A raid that would come from a faction outside your range is given to a faction inside it.
+[*][b]Raids in range:[/b] A raid that would come from a faction outside your range is given to a faction inside it. A raid too small for any of them grows just enough for the cheapest raider.
 [*][b]Caravans:[/b] Ambushes and demands on your caravans only come from factions in your range.
 [*][b]Your choice per faction:[/b] Every faction, including those added by other mods, can be set to come always, never or at the tech level you pick, so mechanoids can start coming at Industrial instead of Ultra. Insects always come by default, and every other faction comes at its own tech level. A faction's people and gear stay the same.
 [*][b]Mech clusters and infestations:[/b] Mech clusters, crashed ship parts and infestations follow what you set for mechanoids and insects.
