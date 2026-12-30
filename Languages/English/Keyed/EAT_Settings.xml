@@ -25,7 +25,7 @@
   <EAT_MoreOptions>More options</EAT_MoreOptions>
   <EAT_HideOptions>Hide options</EAT_HideOptions>
   <EAT_FilterRaids>Limit raids</EAT_FilterRaids>
-  <EAT_FilterRaidsTip>Random raids come from a faction in range. This also covers caravan ambushes and demands, and raids from supported mods.</EAT_FilterRaidsTip>
+  <EAT_FilterRaidsTip>Random raids come from a faction in range. A raid too small for any of them grows just enough for the cheapest raider. This also covers caravan ambushes and demands, and raids from supported mods.</EAT_FilterRaidsTip>
   <EAT_RequiresLimitRaids>Requires Limit raids.</EAT_RequiresLimitRaids>
   <EAT_KeepRaids>Keep raids when no faction is in range</EAT_KeepRaids>
   <EAT_KeepRaidsTip>When no faction in range can raid you, the closest faction comes instead. Turn this off to skip the raid. Factions set to Never are never used.</EAT_KeepRaidsTip>

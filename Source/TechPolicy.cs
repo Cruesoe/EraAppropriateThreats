@@ -120,6 +120,7 @@ namespace EraAppropriateThreats
         public static bool TryChooseRaidFaction(IncidentParms parms, Func<Faction, bool, bool> canSource, out Faction? faction)
         {
             if (TryChoose(parms, canSource, false, Eligible, out faction) || TryChoose(parms, canSource, true, Eligible, out faction)) return true;
+            if (TryChooseWithMorePoints(parms, canSource, false, out faction) || TryChooseWithMorePoints(parms, canSource, true, out faction)) return true;
             if (!Settings.keepRaids) return false;
             List<Faction> remaining = Find.FactionManager.AllFactions
                 .Where(f => RuleFor(f.def) != FactionRule.Never && canSource(f, true))
@@ -132,6 +133,28 @@ namespace EraAppropriateThreats
                 remaining.RemoveAll(nearest.Contains);
             }
             faction = null;
+            return false;
+        }
+
+        // Raises a raid too small for any faction in range to the points its cheapest raider costs
+        private static bool TryChooseWithMorePoints(IncidentParms parms, Func<Faction, bool, bool> canSource, bool desperate, out Faction? faction)
+        {
+            faction = null;
+            float points = parms.points;
+            if (points <= 0f) return false;
+            List<float> costs = Find.FactionManager.AllFactions
+                .Where(f => !f.def.pawnGroupMakers.NullOrEmpty() && Eligible(f))
+                .Select(f => f.def.MinPointsToGeneratePawnGroup(PawnGroupKindDefOf.Combat))
+                .Where(cost => cost > points && cost < float.MaxValue)
+                .Distinct()
+                .OrderBy(cost => cost)
+                .ToList();
+            foreach (float cost in costs)
+            {
+                parms.points = cost;
+                if (TryChoose(parms, canSource, desperate, Eligible, out faction)) return true;
+            }
+            parms.points = points;
             return false;
         }
 
